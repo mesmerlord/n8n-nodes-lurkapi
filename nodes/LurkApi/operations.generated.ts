@@ -2504,7 +2504,7 @@ export const operationProperties: INodeProperties[] = [
 				"name": "Search Ad Library",
 				"value": "tiktok_ad_library_search",
 				"action": "TikTok search Ad Library",
-				"description": "Ads shown in the EU, the UK, Switzerland and Turkey that match a keyword or an advertiser, 12 per page. Costs 1 credit.",
+				"description": "Ads shown in the EU, the UK, Switzerland, Turkey and Brazil that match a keyword or an advertiser, 12 per page. Costs 1 credit.",
 				"routing": {
 					"request": {
 						"method": "GET",
@@ -3201,7 +3201,7 @@ export const operationProperties: INodeProperties[] = [
 				"name": "region",
 				"type": "options",
 				"default": "all",
-				"description": "Where the ads were shown: a 2-letter country code (DE, FR, GB, …) of the 33 countries the library covers, or `all`",
+				"description": "Where the ads were shown: a 2-letter country code (DE, FR, GB, BR, …) of the 34 countries the library covers, or `all`",
 				"routing": {
 					"send": {
 						"type": "query",
@@ -3224,6 +3224,10 @@ export const operationProperties: INodeProperties[] = [
 					{
 						"name": "BG",
 						"value": "BG"
+					},
+					{
+						"name": "BR",
+						"value": "BR"
 					},
 					{
 						"name": "CH",
@@ -4095,7 +4099,7 @@ export const operationProperties: INodeProperties[] = [
 				"name": "location",
 				"type": "string",
 				"default": "",
-				"description": "Where to search, as free text: a city, area or address, e.g. `Austin, TX`.",
+				"description": "Where to search, as free text: a city, area or address, e.g. `Austin, TX`. Not needed when `query` says where (`dentists in Miami`).",
 				"routing": {
 					"send": {
 						"type": "query",
