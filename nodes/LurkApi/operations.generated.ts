@@ -2552,7 +2552,7 @@ export const operationProperties: INodeProperties[] = [
 				"name": "Shop store products",
 				"value": "tiktok_shop_products",
 				"action": "TikTok shop store products",
-				"description": "A US TikTok Shop store's products with prices, ratings and sales, 20 per page, plus the store's totals. Costs 1 credit.",
+				"description": "A US TikTok Shop store's products with prices, ratings and sales, up to 50 on the first page, plus the store's totals. Costs 1 credit.",
 				"routing": {
 					"request": {
 						"method": "GET",
@@ -4932,7 +4932,7 @@ export const operationProperties: INodeProperties[] = [
 				"name": "Channel",
 				"value": "telegram_channel",
 				"action": "Telegram channel",
-				"description": "A public channel's name, bio, photo, exact subscriber count and media counts. Costs 1 credit.",
+				"description": "A public channel's name, bio, photo, exact subscriber count and media counts; a public group's card and members. Costs 1 credit.",
 				"routing": {
 					"request": {
 						"method": "GET",
@@ -5088,6 +5088,30 @@ export const operationProperties: INodeProperties[] = [
 		},
 		"options": [
 			{
+				"name": "Followers",
+				"value": "twitter_followers",
+				"action": "X (Twitter) followers",
+				"description": "An account's followers, newest first, 200 a page, each with bio and follower counts. Costs 9 credits.",
+				"routing": {
+					"request": {
+						"method": "GET",
+						"url": "/v1/twitter/user/followers"
+					}
+				}
+			},
+			{
+				"name": "Following",
+				"value": "twitter_following",
+				"action": "X (Twitter) following",
+				"description": "The accounts an account follows, newest first, 200 a page, each with bio and follower counts. Costs 9 credits.",
+				"routing": {
+					"request": {
+						"method": "GET",
+						"url": "/v1/twitter/user/following"
+					}
+				}
+			},
+			{
 				"name": "Profile",
 				"value": "twitter_profile",
 				"action": "X (Twitter) profile",
@@ -5096,6 +5120,18 @@ export const operationProperties: INodeProperties[] = [
 					"request": {
 						"method": "GET",
 						"url": "/v1/twitter/profile"
+					}
+				}
+			},
+			{
+				"name": "Search tweets",
+				"value": "twitter_search",
+				"action": "X (Twitter) search tweets",
+				"description": "Search all of X for tweets matching a query, newest or most popular first, with X's search operators. Costs 9 credits.",
+				"routing": {
+					"request": {
+						"method": "GET",
+						"url": "/v1/twitter/search"
 					}
 				}
 			},
@@ -5112,10 +5148,22 @@ export const operationProperties: INodeProperties[] = [
 				}
 			},
 			{
+				"name": "Tweet replies",
+				"value": "twitter_replies",
+				"action": "X (Twitter) tweet replies",
+				"description": "The replies to a tweet, newest first, with each reply's author, text, counts and media. Costs 9 credits.",
+				"routing": {
+					"request": {
+						"method": "GET",
+						"url": "/v1/twitter/tweet/replies"
+					}
+				}
+			},
+			{
 				"name": "User tweets",
 				"value": "twitter_user_tweets",
 				"action": "X (Twitter) user tweets",
-				"description": "An account's tweets and retweets, about 20 per page, with text, media and engagement counts. Costs 1 credit.",
+				"description": "An account's tweets and retweets, about 20 per page, with text, media and engagement counts. Costs 1 credit or more (see max_credits).",
 				"routing": {
 					"request": {
 						"method": "GET",
@@ -5224,6 +5272,284 @@ export const operationProperties: INodeProperties[] = [
 				"type": "string",
 				"default": "",
 				"description": "The `cursor` from the previous response, to get older tweets",
+				"routing": {
+					"send": {
+						"type": "query",
+						"property": "cursor"
+					}
+				}
+			},
+			{
+				"displayName": "Max Credits",
+				"name": "max_credits",
+				"type": "number",
+				"default": 0,
+				"description": "The most this call may cost, in credits. A paid step that would go past it doesn't run; a call that can't be done within it fails with 402 `over_max_credits`, free. `1` never pays for `realtime`, and returns the `ranked` sample instead.",
+				"routing": {
+					"send": {
+						"type": "query",
+						"property": "max_credits"
+					}
+				}
+			},
+			{
+				"displayName": "Realtime",
+				"name": "realtime",
+				"type": "boolean",
+				"default": false,
+				"description": "`true` always returns the newest tweets first: a very large account X would show as a `ranked` sample is read live instead, for 8 more credits",
+				"routing": {
+					"send": {
+						"type": "query",
+						"property": "realtime",
+						"value": "={{ $value ? \"true\" : \"false\" }}"
+					}
+				}
+			}
+		]
+	},
+	{
+		"displayName": "Query",
+		"name": "query",
+		"type": "string",
+		"default": "",
+		"description": "What to search for, as on x.com/search, e.g. `claude code` or `from:NASA filter:videos`.",
+		"routing": {
+			"send": {
+				"type": "query",
+				"property": "query"
+			}
+		},
+		"placeholder": "e.g. claude code",
+		"required": true,
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"twitter"
+				],
+				"operation": [
+					"twitter_search"
+				]
+			}
+		}
+	},
+	{
+		"displayName": "Options",
+		"name": "options",
+		"type": "collection",
+		"placeholder": "Add option",
+		"default": {},
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"twitter"
+				],
+				"operation": [
+					"twitter_search"
+				]
+			}
+		},
+		"options": [
+			{
+				"displayName": "Cursor",
+				"name": "cursor",
+				"type": "string",
+				"default": "",
+				"description": "The `cursor` from the previous response, to get the next page",
+				"routing": {
+					"send": {
+						"type": "query",
+						"property": "cursor"
+					}
+				}
+			},
+			{
+				"displayName": "Sort",
+				"name": "sort",
+				"type": "options",
+				"default": "latest",
+				"description": "`latest`: newest first. `top`: X's most popular matches.",
+				"routing": {
+					"send": {
+						"type": "query",
+						"property": "sort"
+					}
+				},
+				"options": [
+					{
+						"name": "Latest",
+						"value": "latest"
+					},
+					{
+						"name": "Top",
+						"value": "top"
+					}
+				]
+			}
+		]
+	},
+	{
+		"displayName": "URL",
+		"name": "url",
+		"type": "string",
+		"default": "",
+		"description": "The tweet's URL, e.g. `https://x.com/NASA/status/2104593672624886205` (twitter.com links work too), or its numeric id.",
+		"routing": {
+			"send": {
+				"type": "query",
+				"property": "url"
+			}
+		},
+		"placeholder": "e.g. https://x.com/NASA/status/2104593672624886205",
+		"required": true,
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"twitter"
+				],
+				"operation": [
+					"twitter_replies"
+				]
+			}
+		}
+	},
+	{
+		"displayName": "Options",
+		"name": "options",
+		"type": "collection",
+		"placeholder": "Add option",
+		"default": {},
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"twitter"
+				],
+				"operation": [
+					"twitter_replies"
+				]
+			}
+		},
+		"options": [
+			{
+				"displayName": "Cursor",
+				"name": "cursor",
+				"type": "string",
+				"default": "",
+				"description": "The `cursor` from the previous response, to get the next page",
+				"routing": {
+					"send": {
+						"type": "query",
+						"property": "cursor"
+					}
+				}
+			}
+		]
+	},
+	{
+		"displayName": "Handle",
+		"name": "handle",
+		"type": "string",
+		"default": "",
+		"description": "X username, with or without @ (e.g. `NASA`), or the profile URL.",
+		"routing": {
+			"send": {
+				"type": "query",
+				"property": "handle"
+			}
+		},
+		"placeholder": "e.g. NASA",
+		"required": true,
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"twitter"
+				],
+				"operation": [
+					"twitter_followers"
+				]
+			}
+		}
+	},
+	{
+		"displayName": "Options",
+		"name": "options",
+		"type": "collection",
+		"placeholder": "Add option",
+		"default": {},
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"twitter"
+				],
+				"operation": [
+					"twitter_followers"
+				]
+			}
+		},
+		"options": [
+			{
+				"displayName": "Cursor",
+				"name": "cursor",
+				"type": "string",
+				"default": "",
+				"description": "The `cursor` from the previous response, to get the next page",
+				"routing": {
+					"send": {
+						"type": "query",
+						"property": "cursor"
+					}
+				}
+			}
+		]
+	},
+	{
+		"displayName": "Handle",
+		"name": "handle",
+		"type": "string",
+		"default": "",
+		"description": "X username, with or without @ (e.g. `NASA`), or the profile URL.",
+		"routing": {
+			"send": {
+				"type": "query",
+				"property": "handle"
+			}
+		},
+		"placeholder": "e.g. NASA",
+		"required": true,
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"twitter"
+				],
+				"operation": [
+					"twitter_following"
+				]
+			}
+		}
+	},
+	{
+		"displayName": "Options",
+		"name": "options",
+		"type": "collection",
+		"placeholder": "Add option",
+		"default": {},
+		"displayOptions": {
+			"show": {
+				"resource": [
+					"twitter"
+				],
+				"operation": [
+					"twitter_following"
+				]
+			}
+		},
+		"options": [
+			{
+				"displayName": "Cursor",
+				"name": "cursor",
+				"type": "string",
+				"default": "",
+				"description": "The `cursor` from the previous response, to get the next page",
 				"routing": {
 					"send": {
 						"type": "query",
@@ -6900,7 +7226,7 @@ export const operationProperties: INodeProperties[] = [
 				"name": "Unblock a page (separate IPs)",
 				"value": "web_unblock",
 				"action": "Web unblock a page (separate IPs)",
-				"description": "Pages from sites that block our usual IPs, fetched by a browser on separate IPs. 4 credits. Costs 4 credits.",
+				"description": "Pages from sites that block standard IPs, fetched by a browser on separate IPs. 4 credits. Costs 4 credits.",
 				"routing": {
 					"request": {
 						"method": "GET",
@@ -7027,7 +7353,7 @@ export const operationProperties: INodeProperties[] = [
 				"name": "max_credits",
 				"type": "number",
 				"default": 0,
-				"description": "The most this call may cost, in credits. A paid step that would go past it doesn't run; a call that can't be done within it fails with 402 `over_max_credits`, free. For example, `1` allows plain requests and our browser, and `4` the unblocker too, but no residential IP or captcha solve.",
+				"description": "The most this call may cost, in credits. A paid step that would go past it doesn't run; a call that can't be done within it fails with 402 `over_max_credits`, free. For example, `1` allows plain requests and Chrome renders, and `4` allows `unblocker` too, without residential IPs or captcha solves.",
 				"routing": {
 					"send": {
 						"type": "query",
@@ -7040,7 +7366,7 @@ export const operationProperties: INodeProperties[] = [
 				"name": "proxy",
 				"type": "options",
 				"default": "auto",
-				"description": "Which IPs to fetch from. `auto` uses our usual IPs and the unblocker, and a residential IP only when those are blocked (+4 when one is used, +13 with our browser). `static` never uses a residential IP. `residential` uses only residential IPs.",
+				"description": "IP selection. `auto` starts with standard IPs and `unblocker`, escalating to residential only if blocked (+4 plain, +13 with Chrome). `static` never uses residential IPs. `residential` uses residential IPs only.",
 				"routing": {
 					"send": {
 						"type": "query",
@@ -7067,7 +7393,7 @@ export const operationProperties: INodeProperties[] = [
 				"name": "render",
 				"type": "options",
 				"default": "auto",
-				"description": "`auto` uses a browser only when the page needs one: ours at no extra cost, or the unblocker (+3). `true` always uses our browser and returns the page after its JavaScript ran. `false` sticks to plain requests.",
+				"description": "`auto` uses Chrome only when needed (no extra cost) or `unblocker` (+3). `true` always renders in Chrome and returns post-JS HTML. `false` uses plain HTTP only.",
 				"routing": {
 					"send": {
 						"type": "query",
@@ -7094,7 +7420,7 @@ export const operationProperties: INodeProperties[] = [
 				"name": "wait",
 				"type": "number",
 				"default": 0,
-				"description": "Milliseconds to let the page settle after it loads, up to 10000. Setting it renders the page in our browser.",
+				"description": "Milliseconds to let the page settle after it loads, up to 10000. Implies `render=true`.",
 				"routing": {
 					"send": {
 						"type": "query",
@@ -7107,7 +7433,7 @@ export const operationProperties: INodeProperties[] = [
 				"name": "wait_for",
 				"type": "string",
 				"default": "",
-				"description": "A CSS selector to wait for before returning, like `.price` or `#reviews`. Setting it renders the page in our browser.",
+				"description": "A CSS selector to wait for before returning, like `.price` or `#reviews`. Implies `render=true`.",
 				"routing": {
 					"send": {
 						"type": "query",
@@ -7250,7 +7576,7 @@ export const operationProperties: INodeProperties[] = [
 				"name": "captcha",
 				"type": "boolean",
 				"default": false,
-				"description": "`true` lets us solve a captcha that blocks the browser (+10, only when one is solved). Off by default, so the price stays fixed.",
+				"description": "`true` enables paid captcha solving (+10 credits, charged only when solved). Off by default to keep the price fixed.",
 				"routing": {
 					"send": {
 						"type": "query",
@@ -7574,7 +7900,7 @@ export const operationProperties: INodeProperties[] = [
 				"name": "captcha",
 				"type": "boolean",
 				"default": false,
-				"description": "`true` lets us solve a captcha that blocks the browser (+10, only when one is solved). Off by default, so the price stays fixed.",
+				"description": "`true` enables paid captcha solving (+10 credits, charged only when solved). Off by default to keep the price fixed.",
 				"routing": {
 					"send": {
 						"type": "query",
@@ -7751,7 +8077,7 @@ export const operationProperties: INodeProperties[] = [
 				"name": "captcha",
 				"type": "boolean",
 				"default": false,
-				"description": "`true` lets us solve a captcha that blocks the browser (+10, only when one is solved). Off by default, so the price stays fixed.",
+				"description": "`true` enables paid captcha solving (+10 credits, charged only when solved). Off by default to keep the price fixed.",
 				"routing": {
 					"send": {
 						"type": "query",
